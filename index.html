@@ -142,6 +142,8 @@ var app=document.getElementById('app');
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
 function toast(m,err){var t=document.getElementById('toast');t.textContent=m;t.className='toast show'+(err?' err':'');clearTimeout(t._h);t._h=setTimeout(function(){t.className='toast';},err?3800:1500);}
 function call(fn,args,ok,fail){var r=google.script.run.withSuccessHandler(ok).withFailureHandler(function(e){toast((e&&e.message)||'Gagal tersimpan. Periksa internet lalu coba lagi.',true);if(fail)fail();else if(state.key)buka(state.mode,state.key,true);});r[fn].apply(r,args);}
+var WARNAEK={'Atletik':['#FFE3B3','#F59E0B'],'Badminton':['#D6F0E0','#16A34A'],'Gambar Ekspresi':['#FFD9D4','#EF4444'],'Tari Kreasi':['#FFD6EC','#EC4899'],'Karate':['#E4DBFF','#7C3AED'],'IPS':['#D4ECFF','#0EA5E9'],'Menulis Cerita':['#FFF3B0','#CA8A04'],'Vokal Solo':['#FFD9C2','#EA580C'],'Silat Tapak Suci':['#D3F3EF','#0D9488'],'IPA':['#DDE8FF','#4F46E5'],'Kriya Anyam':['#EBDDC8','#92400E'],'Pantomim':['#E3E6EC','#475569'],'Matematika':['#D9F2C4','#65A30D'],'Mendongeng':['#FAD4E4','#BE185D']};
+function wr(n,i){return WARNAEK[n]||[WARNA[i%WARNA.length],'#0B8A4F'];}
 function ikon(n){return IKON[n]||'⭐';}
 function inisial(n){var p=n.replace(/[^A-Za-z ]/g,' ').trim().split(/\s+/);return ((p[0]||'?')[0]+(p[1]?p[1][0]:'')).toUpperCase();}
 function hash(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h);}
@@ -170,9 +172,9 @@ function beranda(){
     var j=el('div','judul');j.appendChild(el('span',null,'Pilih ekskul'));j.appendChild(el('small',null,list.length+' ekskul'));w.appendChild(j);
     var g=el('div','grid');w.appendChild(g);
     list.forEach(function(k,i){
-      var t=el('button','tile');t.type='button';t.style.background=WARNA[i%WARNA.length];
-      t.appendChild(el('div','ico',ikon(k.nama)));t.appendChild(el('b',null,k.nama));t.appendChild(el('small',null,k.pembina));
-      var m=el('div','mini'),mi=el('i');mi.style.width=(k.total?k.terisi/k.total*100:0)+'%';m.appendChild(mi);t.appendChild(m);
+      var cw=wr(k.nama,i),t=el('button','tile');t.type='button';t.style.background=cw[0];
+      var ic=el('div','ico',ikon(k.nama));ic.style.boxShadow='0 0 0 3px '+cw[1];t.appendChild(ic);t.appendChild(el('b',null,k.nama));t.appendChild(el('small',null,k.pembina));
+      var m=el('div','mini'),mi=el('i');mi.style.width=(k.total?k.terisi/k.total*100:0)+'%';mi.style.background=cw[1];m.appendChild(mi);t.appendChild(m);
       t.appendChild(el('div','cnt',k.terisi+' / '+k.total+' dinilai'));
       if(k.total&&k.terisi===k.total)t.appendChild(el('span','ok','Selesai ✓'));
       t.onclick=function(){buka('ekskul',k.nama);};g.appendChild(t);
