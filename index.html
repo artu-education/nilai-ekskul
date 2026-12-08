@@ -99,13 +99,14 @@ input:focus,select:focus{outline:none;border-color:var(--hijau)}
 .toast.show{opacity:.96;transform:translate(-50%,0)}.toast.err{background:#C2412D;white-space:normal;width:max-content;max-width:88vw;text-align:center}
 /* tutorial */
 .tut{position:fixed;inset:0;background:rgba(11,61,39,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
-.sheet{background:#fff;width:100%;max-width:560px;border-radius:30px 30px 0 0;padding:22px 22px 26px;animation:naik .3s ease}
+.sheet{position:relative;background:#fff;width:100%;max-width:560px;border-radius:30px 30px 0 0;padding:22px 22px 26px;animation:naik .3s ease}
 @keyframes naik{from{transform:translateY(40px);opacity:.4}}
 .ilus{border-radius:24px;height:170px;display:grid;place-items:center;font-size:64px;position:relative;overflow:hidden}
 .ilus .mock{font-size:14px;background:#fff;border-radius:18px;padding:12px;width:82%;box-shadow:0 6px 18px rgba(0,0,0,.1);text-align:left}
 .mock .mp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .mock .mp span{border:2px solid #E6E0D2;border-radius:12px;padding:8px;text-align:center;font-weight:900;font-size:13px}
 .mock .mp span.on{background:var(--kuning);border-color:#F0B323}
+.sheet .skip{position:absolute;top:14px;right:16px;border:0;background:#EFE9DC;color:#34493D;font-weight:800;font-size:13px;border-radius:999px;padding:7px 14px;z-index:2}
 .sheet h3{font-size:21px;font-weight:900;margin:18px 0 6px}
 .sheet p{font-size:15px;line-height:1.5;margin:0;color:#34493D}
 .dots{display:flex;gap:6px;justify-content:center;margin:18px 0 14px}
@@ -159,13 +160,13 @@ function beranda(){
   hero.appendChild(el('div','kredit','📋 Data disusun oleh Rizky Rahmadani, S.Pd. · Kesiswaan'));
   app.appendChild(hero);
   var w=el('div','wrap');app.appendChild(w);
-  var rk=el('div','ringkas');w.appendChild(rk);rk.appendChild(el('div','muat','Memuat...'));
-  call('getEkskul',[],function(list){
-    state.list=list;
+  function gambarHome(list,dariCache){
+    state.list=list;w.innerHTML='';
+    var rk=el('div','ringkas');w.appendChild(rk);
     var tot=0,isi=0;list.forEach(function(k){tot+=k.total;isi+=k.terisi;});
     var p=tot?Math.round(isi/tot*100):0;
-    rk.innerHTML='';var rg=el('div','ring');rg.style.setProperty('--p',p);rg.appendChild(el('i',null,p+'%'));rk.appendChild(rg);
-    var rt=el('div');rt.appendChild(el('b',null,isi+' dari '+tot+' siswa sudah dinilai'));rt.appendChild(el('small',null,'Rekap semua ekskul, diperbarui otomatis'));rk.appendChild(rt);
+    var rg=el('div','ring');rg.style.setProperty('--p',p);rg.appendChild(el('i',null,p+'%'));rk.appendChild(rg);
+    var rt=el('div');rt.appendChild(el('b',null,isi+' dari '+tot+' siswa sudah dinilai'));rt.appendChild(el('small',null,dariCache?'Memperbarui data...':'Rekap semua ekskul, diperbarui otomatis'));rk.appendChild(rt);
     var j=el('div','judul');j.appendChild(el('span',null,'Pilih ekskul'));j.appendChild(el('small',null,list.length+' ekskul'));w.appendChild(j);
     var g=el('div','grid');w.appendChild(g);
     list.forEach(function(k,i){
@@ -177,15 +178,15 @@ function beranda(){
       t.onclick=function(){buka('ekskul',k.nama);};g.appendChild(t);
     });
     w.appendChild(kaki());
-    call('getPramuka',[],function(pl){
-      state.pramuka=pl;var tot=0,isi=0;pl.forEach(function(p){tot+=p.total;isi+=p.terisi;});
-      var jp=el('div','judul');jp.appendChild(el('span',null,'Pramuka'));jp.appendChild(el('small',null,pl.length+' pembina'));
-      var b=el('button','pramuka');b.type='button';b.appendChild(el('div','ico','⚜️'));
-      var tx=el('div');tx.appendChild(el('b',null,'Pramuka · Gugus Depan Isen Mulang'));tx.appendChild(el('small',null,'Pembina menambahkan siswa binaannya sendiri, lalu mengisi nilainya.'));
-      tx.appendChild(el('span','cnt',isi+' / '+tot+' siswa dinilai'));b.appendChild(tx);b.onclick=pramukaList;
-      w.insertBefore(jp,j);w.insertBefore(b,j);
-    },function(){});
-  },function(){rk.innerHTML='';rk.appendChild(el('small',null,'Gagal memuat. Periksa internet lalu muat ulang halaman.'));});
+  }
+  var lama=null;try{lama=JSON.parse(ambil('nilaiEkskulDaftar')||'null');}catch(e){}
+  if(lama&&lama.length)gambarHome(lama,true);
+  else{var rk0=el('div','ringkas');w.appendChild(rk0);rk0.appendChild(el('div','muat','Memuat...'));}
+  call('getEkskul',[],function(list){
+    simpan('nilaiEkskulDaftar',JSON.stringify(list));
+    if(state.mode||state.key)return;
+    gambarHome(list,false);
+  },function(){if(!lama){w.innerHTML='';w.appendChild(el('div','muat','Gagal memuat. Periksa internet lalu muat ulang halaman.'));}});
 }
 function kaki(){var k=el('div','kaki');k.appendChild(document.createTextNode('Data nilai ekstrakurikuler disusun dan dikelola oleh'));k.appendChild(el('br'));k.appendChild(el('b',null,'Rizky Rahmadani, S.Pd.'));k.appendChild(document.createTextNode(' · Bagian Kesiswaan'));k.appendChild(el('br'));k.appendChild(document.createTextNode('SD Wijaya Kusuma'));return k;}
 
@@ -316,14 +317,14 @@ var LANGKAH=[
  {bg:'#FFE3B3',ic:'🏸',t:'1. Pilih ekskul Anda',p:'Di halaman depan, ketuk kartu ekskul yang Bapak/Ibu bina. Daftar siswanya akan muncul.'},
  {bg:'#FFF0A8',mock:true,t:'2. Ketuk nilainya',p:'Ketuk tombol Sangat Baik atau Baik di bawah nama siswa. Langsung tersimpan otomatis. Salah pilih? Ketuk saja tombol yang lain.'},
  {bg:'#DCE8FF',ic:'➕',t:'3. Siswa belum ada atau tidak ikut?',p:'Siswa yang belum ada bisa ditambahkan di bagian paling bawah. Siswa yang tidak ikut, ketuk ikon 🗑 di samping namanya.'},
- {bg:'#F1E2CF',ic:'⚜️',t:'4. Pembina Pramuka',p:'Ketuk kartu Pramuka, pilih nama Bapak/Ibu, isi nama regu/barung, lalu tambahkan siswa binaan dan ketuk nilainya. Pembina yang juga memegang ekskul lain mengisi keduanya dari link ini.'},
- {bg:'#F3E1FF',ic:'🎉',t:'5. Selesai!',p:'Kalau semua siswa sudah dinilai, muncul tanda Selesai ✓. Deskripsi rapor dibuat otomatis oleh bagian kesiswaan. Terima kasih!'}
+ {bg:'#F3E1FF',ic:'🎉',t:'4. Selesai!',p:'Kalau semua siswa sudah dinilai, muncul tanda Selesai ✓. Deskripsi rapor dibuat otomatis oleh bagian kesiswaan. Terima kasih!'}
 ];
 function tutorial(){
   var i=0,o=el('div','tut'),sh=el('div','sheet');o.appendChild(sh);document.body.appendChild(o);
   function tutup(){simpan('nilaiEkskulTutor','1');o.remove();}
   function gambar(){
     var L=LANGKAH[i];sh.innerHTML='';
+    var sk=el('button','skip','Lewati ✕');sk.type='button';sk.onclick=tutup;sh.appendChild(sk);
     var il=el('div','ilus');il.style.background=L.bg;
     if(L.mock){var m=el('div','mock');var hd=el('div');hd.style.fontWeight='900';hd.textContent='Nadhira Aulia Putri · 3A';m.appendChild(hd);var mp=el('div','mp');mp.appendChild(el('span','on','🌟 Sangat Baik'));mp.appendChild(el('span',null,'👍 Baik'));m.appendChild(mp);il.appendChild(m);}
     else il.appendChild(el('span',null,L.ic));
@@ -338,5 +339,5 @@ function tutorial(){
 }
 document.getElementById('bantu').onclick=tutorial;
 beranda();
-if(!ambil('nilaiEkskulTutor'))tutorial();
+tutorial();
 </script></body></html>
