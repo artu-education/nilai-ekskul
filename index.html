@@ -107,6 +107,12 @@ input:focus,select:focus{outline:none;border-color:var(--hijau)}
 .mock .mp span{border:2px solid #E6E0D2;border-radius:12px;padding:8px;text-align:center;font-weight:900;font-size:13px}
 .mock .mp span.on{background:var(--kuning);border-color:#F0B323}
 .sheet .skip{position:absolute;top:14px;right:16px;border:0;background:#EFE9DC;color:#34493D;font-weight:800;font-size:13px;border-radius:999px;padding:7px 14px;z-index:2}
+.simpan{width:100%;border:0;border-radius:20px;padding:17px;font-size:17px;font-weight:900;color:#fff;background:linear-gradient(135deg,#00653B,#0B8A4F);box-shadow:0 5px 0 #0B3D27;margin-top:18px}
+.simpan:active{transform:translateY(3px);box-shadow:0 2px 0 #0B3D27}
+.simpan+small{display:block;text-align:center;color:#6B7A71;font-size:12.5px;margin:12px 6px 0;line-height:1.4}
+.terima{text-align:center;background:#fff;border-radius:28px;padding:30px 22px;margin-top:20px;box-shadow:0 6px 24px rgba(11,61,39,.1)}
+.terima .big{font-size:60px}.terima h2{margin:10px 0 6px;font-size:22px;font-weight:900}.terima p{margin:0 0 6px;color:#34493D;line-height:1.5;font-size:15px}
+.terima button{width:100%;border:0;border-radius:16px;padding:14px;font-size:15.5px;font-weight:800;margin-top:12px;background:#EFE9DC;color:#0B3D27}.terima button.utama{background:#00653B;color:#fff}
 .sheet h3{font-size:21px;font-weight:900;margin:18px 0 6px}
 .sheet p{font-size:15px;line-height:1.5;margin:0;color:#34493D}
 .dots{display:flex;gap:6px;justify-content:center;margin:18px 0 14px}
@@ -143,6 +149,7 @@ function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null
 function toast(m,err){var t=document.getElementById('toast');t.textContent=m;t.className='toast show'+(err?' err':'');clearTimeout(t._h);t._h=setTimeout(function(){t.className='toast';},err?3800:1500);}
 function call(fn,args,ok,fail){var r=google.script.run.withSuccessHandler(ok).withFailureHandler(function(e){toast((e&&e.message)||'Gagal tersimpan. Periksa internet lalu coba lagi.',true);if(fail)fail();else if(state.key)buka(state.mode,state.key,true);});r[fn].apply(r,args);}
 var WARNAEK={'Atletik':['#FFE3B3','#F59E0B'],'Badminton':['#D6F0E0','#16A34A'],'Gambar Ekspresi':['#FFD9D4','#EF4444'],'Tari Kreasi':['#FFD6EC','#EC4899'],'Karate':['#E4DBFF','#7C3AED'],'IPS':['#D4ECFF','#0EA5E9'],'Menulis Cerita':['#FFF3B0','#CA8A04'],'Vokal Solo':['#FFD9C2','#EA580C'],'Silat Tapak Suci':['#D3F3EF','#0D9488'],'IPA':['#DDE8FF','#4F46E5'],'Kriya Anyam':['#EBDDC8','#92400E'],'Pantomim':['#E3E6EC','#475569'],'Matematika':['#D9F2C4','#65A30D'],'Mendongeng':['#FAD4E4','#BE185D']};
+var AWAL=[['Atletik','Bpk Betsner'],['Badminton','Bpk Kurnadi dan Bpk Anton'],['Gambar Ekspresi','Bpk Fiyanto'],['Tari Kreasi','Bu Nova'],['Karate','Bpk Teguh'],['IPS','Bpk Ilham'],['Menulis Cerita','Bpk Syarif'],['Vokal Solo','Bu Rinny'],['Silat Tapak Suci','Bpk Muhiddin'],['IPA','Bu Jerni dan Bu Dian'],['Kriya Anyam','Bu Eeiss'],['Pantomim','Bu Miya'],['Matematika','Bpk Endirk dan Bpk Wandri'],['Mendongeng','Bpk Rizky']].map(function(a){return{nama:a[0],pembina:a[1],total:null,terisi:null};});
 function wr(n,i){return WARNAEK[n]||[WARNA[i%WARNA.length],'#0B8A4F'];}
 function ikon(n){return IKON[n]||'⭐';}
 function inisial(n){var p=n.replace(/[^A-Za-z ]/g,' ').trim().split(/\s+/);return ((p[0]||'?')[0]+(p[1]?p[1][0]:'')).toUpperCase();}
@@ -165,30 +172,29 @@ function beranda(){
   function gambarHome(list,dariCache){
     state.list=list;w.innerHTML='';
     var rk=el('div','ringkas');w.appendChild(rk);
-    var tot=0,isi=0;list.forEach(function(k){tot+=k.total;isi+=k.terisi;});
+    var tot=0,isi=0,tahu=list.every(function(k){return k.total!=null;});list.forEach(function(k){tot+=k.total||0;isi+=k.terisi||0;});
     var p=tot?Math.round(isi/tot*100):0;
-    var rg=el('div','ring');rg.style.setProperty('--p',p);rg.appendChild(el('i',null,p+'%'));rk.appendChild(rg);
-    var rt=el('div');rt.appendChild(el('b',null,isi+' dari '+tot+' siswa sudah dinilai'));rt.appendChild(el('small',null,dariCache?'Memperbarui data...':'Rekap semua ekskul, diperbarui otomatis'));rk.appendChild(rt);
+    var rg=el('div','ring');rg.style.setProperty('--p',tahu?p:0);rg.appendChild(el('i',null,tahu?p+'%':'…'));rk.appendChild(rg);
+    var rt=el('div');rt.appendChild(el('b',null,tahu?(isi+' dari '+tot+' siswa sudah dinilai'):'Memuat data siswa...'));rt.appendChild(el('small',null,dariCache?'Memperbarui data...':'Rekap semua ekskul, diperbarui otomatis'));rk.appendChild(rt);
     var j=el('div','judul');j.appendChild(el('span',null,'Pilih ekskul'));j.appendChild(el('small',null,list.length+' ekskul'));w.appendChild(j);
     var g=el('div','grid');w.appendChild(g);
     list.forEach(function(k,i){
       var cw=wr(k.nama,i),t=el('button','tile');t.type='button';t.style.background=cw[0];
       var ic=el('div','ico',ikon(k.nama));ic.style.boxShadow='0 0 0 3px '+cw[1];t.appendChild(ic);t.appendChild(el('b',null,k.nama));t.appendChild(el('small',null,k.pembina));
       var m=el('div','mini'),mi=el('i');mi.style.width=(k.total?k.terisi/k.total*100:0)+'%';mi.style.background=cw[1];m.appendChild(mi);t.appendChild(m);
-      t.appendChild(el('div','cnt',k.terisi+' / '+k.total+' dinilai'));
+      t.appendChild(el('div','cnt',k.total==null?'memuat...':(k.terisi+' / '+k.total+' dinilai')));
       if(k.total&&k.terisi===k.total)t.appendChild(el('span','ok','Selesai ✓'));
       t.onclick=function(){buka('ekskul',k.nama);};g.appendChild(t);
     });
     w.appendChild(kaki());
   }
   var lama=null;try{lama=JSON.parse(ambil('nilaiEkskulDaftar')||'null');}catch(e){}
-  if(lama&&lama.length)gambarHome(lama,true);
-  else{var rk0=el('div','ringkas');w.appendChild(rk0);rk0.appendChild(el('div','muat','Memuat...'));}
+  gambarHome(lama&&lama.length?lama:AWAL,true);
   call('getEkskul',[],function(list){
     simpan('nilaiEkskulDaftar',JSON.stringify(list));
     if(state.mode||state.key)return;
     gambarHome(list,false);
-  },function(){if(!lama){w.innerHTML='';w.appendChild(el('div','muat','Gagal memuat. Periksa internet lalu muat ulang halaman.'));}});
+  },function(){if(!lama){toast('Gagal memuat angka. Periksa internet.',true);}});
 }
 function kaki(){var k=el('div','kaki');k.appendChild(document.createTextNode('Data nilai ekstrakurikuler disusun dan dikelola oleh'));k.appendChild(el('br'));k.appendChild(el('b',null,'Rizky Rahmadani, S.Pd.'));k.appendChild(document.createTextNode(' · Bagian Kesiswaan'));k.appendChild(el('br'));k.appendChild(document.createTextNode('SD Wijaya Kusuma'));return k;}
 
@@ -216,7 +222,7 @@ function render(){
   w.appendChild(atas(s));
   if(state.mode==='pramuka')w.appendChild(kartuRegu());
   if(s.length&&n===s.length){var d=el('div','selesai');d.appendChild(el('div',null,'🎉'));d.appendChild(el('b',null,'Semua siswa sudah dinilai!'));d.appendChild(el('small',null,'Terima kasih, Bapak/Ibu. Nilai sudah tersimpan otomatis.'));w.appendChild(d);}
-  else{var f=el('div','info');f.appendChild(el('span',null,'👆'));f.appendChild(el('div',null,'Ketuk Sangat Baik atau Baik pada tiap siswa. Langsung tersimpan, tidak perlu tombol simpan.'));w.appendChild(f);}
+  else{var f=el('div','info');f.appendChild(el('span',null,'👆'));f.appendChild(el('div',null,'Ketuk Sangat Baik atau Baik pada tiap siswa. Setelah semua terisi, ketuk Simpan & Selesai di paling bawah.'));w.appendChild(f);}
   if(!s.length&&state.mode==='pramuka'){w.appendChild(formTambah());w.appendChild(kaki());window.scrollTo(0,y);return;}
   if(!s.length)w.appendChild(el('div','muat','Belum ada siswa. Tambahkan di bawah.'));
   s.forEach(function(x){w.appendChild(kartu(x));});
@@ -225,8 +231,35 @@ function render(){
     q.onclick=function(){q.disabled=true;state.pending++;call(API[state.mode].fill,[state.key,'Baik'],function(r){state.pending--;state.siswa=r;render();toast('Yang kosong sudah diisi Baik ✓');},function(){state.pending--;buka(state.mode,state.key,true);});};
     w.appendChild(q);
   }
-  w.appendChild(formTambah());w.appendChild(kaki());
+  w.appendChild(formTambah());
+  if(state.mode==='ekskul')w.appendChild(tombolSimpan(s,n));
+  w.appendChild(kaki());
   window.scrollTo(0,y);
+}
+function layarTerima(r){
+  app.innerHTML='';var w=el('div','wrap');app.appendChild(w);window.scrollTo(0,0);
+  var c=el('div','terima');c.appendChild(el('div','big','🎉'));c.appendChild(el('h2',null,'Terima kasih, Bapak/Ibu!'));
+  c.appendChild(el('p',null,'Nilai ekskul '+state.key+' sudah tersimpan: '+r.terisi+' dari '+r.total+' siswa dinilai.'));
+  c.appendChild(el('p',null,'Sudah dikonfirmasi ke koordinator pada '+r.waktu+'. Bapak/Ibu boleh menutup halaman ini.'));
+  var b1=el('button','utama','Kembali ke daftar ekskul');b1.type='button';b1.onclick=beranda;c.appendChild(b1);
+  var b2=el('button',null,'Ubah nilai lagi');b2.type='button';b2.onclick=function(){buka(state.mode,state.key);};c.appendChild(b2);
+  w.appendChild(c);w.appendChild(kaki());
+}
+function tombolSimpan(s,n){
+  var box=el('div');var b=el('button','simpan','💾 Simpan & Selesai');b.type='button';box.appendChild(b);
+  box.appendChild(el('small',null,'Nilai sudah tersimpan otomatis tiap diketuk. Ketuk Simpan & Selesai setelah semua siswa terisi, supaya koordinator tahu Bapak/Ibu sudah selesai.'));
+  function kirim(){b.disabled=true;b.textContent='Menyimpan...';state.pending++;
+    call('simpanFinal',[state.key],function(r){state.pending--;layarTerima(r);},function(){state.pending--;b.disabled=false;b.textContent='💾 Simpan & Selesai';});}
+  b.onclick=function(){
+    if(!s.length){toast('Belum ada siswa untuk disimpan.',true);return;}
+    if(n<s.length){
+      if(box.querySelector('.konf'))return;
+      var k=el('div','konf');k.appendChild(el('span',null,'Masih '+(s.length-n)+' siswa belum dinilai. Tetap simpan?'));
+      var r=el('div'),no=el('button','tdk','Lanjut mengisi'),ya=el('button','ya','Ya, simpan');no.type=ya.type='button';r.appendChild(no);r.appendChild(ya);k.appendChild(r);
+      no.onclick=function(){k.remove();};ya.onclick=function(){k.remove();kirim();};box.insertBefore(k,box.children[1]);
+    }else kirim();
+  };
+  return box;
 }
 function kartu(x){
   var c=el('div','sis'+(x.nilai?' done':''));
@@ -319,7 +352,8 @@ var LANGKAH=[
  {bg:'#FFE3B3',ic:'🏸',t:'1. Pilih ekskul Anda',p:'Di halaman depan, ketuk kartu ekskul yang Bapak/Ibu bina. Daftar siswanya akan muncul.'},
  {bg:'#FFF0A8',mock:true,t:'2. Ketuk nilainya',p:'Ketuk tombol Sangat Baik atau Baik di bawah nama siswa. Langsung tersimpan otomatis. Salah pilih? Ketuk saja tombol yang lain.'},
  {bg:'#DCE8FF',ic:'➕',t:'3. Siswa belum ada atau tidak ikut?',p:'Siswa yang belum ada bisa ditambahkan di bagian paling bawah. Siswa yang tidak ikut, ketuk ikon 🗑 di samping namanya.'},
- {bg:'#F3E1FF',ic:'🎉',t:'4. Selesai!',p:'Kalau semua siswa sudah dinilai, muncul tanda Selesai ✓. Deskripsi rapor dibuat otomatis oleh bagian kesiswaan. Terima kasih!'}
+ {bg:'#DDF4FF',ic:'💾',t:'4. Terakhir: Simpan & Selesai',p:'Setelah semua siswa terisi, geser ke paling bawah lalu ketuk tombol hijau Simpan & Selesai. Koordinator jadi tahu Bapak/Ibu sudah selesai.'},
+ {bg:'#F3E1FF',ic:'🎉',t:'Selesai!',p:'Deskripsi rapor dibuat otomatis oleh bagian kesiswaan. Terima kasih, Bapak/Ibu!'}
 ];
 function tutorial(){
   var i=0,o=el('div','tut'),sh=el('div','sheet');o.appendChild(sh);document.body.appendChild(o);
